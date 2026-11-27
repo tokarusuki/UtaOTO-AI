@@ -12,13 +12,10 @@ exporting an `oto.ini` for UTAU or OpenUtau.
 
 ## Current status
 
-Version 0.1 provides a local command-line tool for basic acoustic analysis.
-It reads mono and multichannel integer PCM WAV files at 8, 16, 24, or 32 bits.
-The JSON report includes recording duration, peak amplitude, RMS amplitude,
-and windows at or below a configurable energy threshold.
-
-Japanese phoneme parsing, acoustic alignment, OTO estimation, and the web
-interface are planned for later releases.
+Version 0.3 adds kana-to-mora parsing, pronunciation labels, and estimated
+mora timings for PCM WAV recordings. Timings can be exported to CSV for
+manual review. OTO parameter estimation and the web interface are planned
+for later releases.
 
 ## Installation and usage
 
