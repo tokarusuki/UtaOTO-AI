@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "utaoto-ai"
-version = "0.6.0"
+version = "0.8.0"
 description = "Acoustic analysis tools for UTAU voicebank configuration"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -26,3 +26,4 @@ target-version = "py312"
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
 training = ["numpy>=1.26"]
+ui = ["gradio>=5,<7"]

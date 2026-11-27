@@ -20,6 +20,41 @@ def read_wav_duration(path: Path) -> float:
 
     return frames * 1000 / rate
 
+def validate_oto_timing(
+    duration_ms: float,
+    offset: float,
+    consonant: float,
+    cutoff: float,
+    preutterance: float,
+    overlap: float,
+) -> list[str]:
+    """Return timing errors for an OTO entry and its WAV duration."""
+    values = (offset, consonant, cutoff, preutterance, overlap)
+    if not all(math.isfinite(value) for value in values):
+        return ["All five timing fields must contain finite numbers."]
+
+    usable_start = max(0.0, offset)
+    usable_end = offset - cutoff if cutoff < 0 else duration_ms - cutoff
+    if usable_end <= usable_start or usable_end > duration_ms + _TOLERANCE_MS:
+        return [
+            f"offset and cutoff define an invalid region "
+            f"for a {duration_ms:.3f} ms WAV."
+        ]
+
+    errors = []
+    for field, relative_time in (
+        ("consonant", consonant),
+        ("preutterance", preutterance),
+    ):
+        position = offset + relative_time
+        if not usable_start - _TOLERANCE_MS <= position <= usable_end + _TOLERANCE_MS:
+            errors.append(
+                f"{field} falls outside the usable region "
+                f"({position:.3f} ms from the WAV start)."
+            )
+
+    return errors
+
 
 def validate_oto(path: Path, encoding: str = "cp932") -> tuple[int, list[str]]:
     """Return the entry count and all detected validation errors."""
@@ -61,25 +96,9 @@ def validate_oto(path: Path, encoding: str = "cp932") -> tuple[int, list[str]]:
                 if wav not in durations:
                     durations[wav] = read_wav_duration(wav)
 
-                duration = durations[wav]
-                offset, consonant, cutoff, preutterance, _overlap = values
-                end = offset - cutoff if cutoff < 0 else duration - cutoff
-                if end <= max(0, offset) or end > duration + _TOLERANCE_MS:
-                    raise ValueError(
-                        f"offset and cutoff define an invalid region for a "
-                        f"{duration:.3f} ms WAV."
-                    )
-
-                for field, relative_time in (
-                    ("consonant", consonant),
-                    ("preutterance", preutterance),
-                ):
-                    position = offset + relative_time
-                    if not max(0, offset) - _TOLERANCE_MS <= position <= end + _TOLERANCE_MS:
-                        errors.append(
-                            f"Line {line_number}: {field} falls outside the usable region "
-                            f"({position:.3f} ms from the WAV start)."
-                        )
+                for message in validate_oto_timing(durations[wav], *values):
+                    errors.append(f"Line {line_number}: {message}")
+                    
             except (OSError, EOFError, ValueError, wave.Error) as error:
                 errors.append(f"Line {line_number}: {error or 'incomplete WAV header'}")
 

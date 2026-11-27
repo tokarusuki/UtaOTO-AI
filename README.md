@@ -38,6 +38,32 @@ differences in milliseconds. Applying suggestions creates a separate OTO
 file. Use `compare_oto` with `--demo` to try the workflow without recordings.
 Review suggested timings against the audio before using them in a voicebank.
 
+## OTO preview and export interface
+
+Version 0.8 adds a Gradio interface for previewing, editing, validating,
+and exporting CV and VCV OTO entries.
+
+```bash
+python -m pip install -e ".[ui]"
+python -m utaoto.interface.app
+```
+
+In GitHub Codespaces, start the app with
+`GRADIO_SERVER_NAME=0.0.0.0 GRADIO_SERVER_PORT=7860 python -m utaoto.interface.app`
+and open port 7860 from the Ports tab.
+
+1. Upload a PCM WAV and its reviewed annotation CSV.
+2. Enter the full kana transcription, target alias, one-based mora index,
+   and vowel onset in milliseconds from the start of the WAV.
+3. Select **Preview OTO** and review or edit the five timing fields.
+4. Export the current entry with **Prepare oto.ini**, or add it to the batch
+   with **Add or update entry** and use **Prepare batch oto.ini**.
+
+The interface validates edited timings against the WAV duration before
+export. CP932 is the default encoding. Select UTF-8 when your voicebank
+uses it. Review suggested timings against the audio before using them
+in a voicebank.
+
 ## Installation and usage
 
 Requires Python 3.12 or later. From the repository root:
