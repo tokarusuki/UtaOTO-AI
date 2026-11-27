@@ -1,10 +1,11 @@
-"""Estimate initial mora timings from the active region of a WAV file."""
+"""Estimate mora timings from the active region of a WAV file."""
 
 from dataclasses import dataclass
 from pathlib import Path
 
 from ..audio import analyze_wav
 from ..phonemes import pronounce_moras
+from .refinement import refine_mora_boundaries
 
 
 @dataclass(frozen=True)
@@ -23,12 +24,13 @@ def align_moras(
     *,
     window_ms: float = 20,
     threshold_dbfs: float = -45,
+    refine_boundaries: bool = False,
 ) -> tuple[MoraTiming, ...]:
-    """Assign equal-duration mora intervals within the active audio region.
+    """Estimate mora intervals within the active audio region.
 
-    The region runs from the start of the first window above the threshold
-    to the end of the last one. Quiet windows inside that region are kept.
-    Mora boundaries are initial estimates for further acoustic refinement.
+    The region runs from the first window above the energy threshold to
+    the last. Initial intervals have equal duration. When refinement is
+    enabled, nearby local RMS minima may adjust the internal boundaries.
     """
     pronunciation = pronounce_moras(kana)
     analysis = analyze_wav(
@@ -53,6 +55,9 @@ def align_moras(
         for index in range(mora_count)
     ]
     boundaries.append(end_ms)
+
+    if refine_boundaries:
+        boundaries = refine_mora_boundaries(boundaries, analysis.windows)
 
     return tuple(
         MoraTiming(
