@@ -17,6 +17,27 @@ manifests, acoustic feature extraction, CPU training, WAV inference, and
 event-level evaluation on the test split. The synthetic smoke test verifies
 the pipeline. Accuracy on voicebank recordings remains to be measured.
 
+## Review OTO suggestions
+
+Version 0.5 estimates OTO parameters for single-mora CV recordings using
+reviewed mora boundaries and a manually marked vowel onset. It can export
+one entry or a batch, validate timing bounds against PCM WAV files, and
+compare suggested values with a reference OTO by exact alias.
+
+```bash
+python -m utaoto.estimator.batch_cv cv_manifest.csv voicebank/oto_suggested.ini
+python -m utaoto.formats.validate_oto voicebank/oto_suggested.ini
+python -m utaoto.formats.compare_oto oto_review --suggested voicebank/oto_suggested.ini
+python -m utaoto.formats.apply_oto \
+  oto_review/oto.ini oto_review/oto_comparison.csv oto_review/oto_selected.ini \
+  --alias "か"
+```
+
+The comparison CSV shows reference values, suggested values, and signed
+differences in milliseconds. Applying suggestions creates a separate OTO
+file. Use `compare_oto` with `--demo` to try the workflow without recordings.
+Review suggested timings against the audio before using them in a voicebank.
+
 ## Installation and usage
 
 Requires Python 3.12 or later. From the repository root:
