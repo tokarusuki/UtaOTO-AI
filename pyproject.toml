@@ -11,9 +11,6 @@ requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
 
-[project.optional-dependencies]
-dev = ["pytest", "ruff"]
-
 [project.scripts]
 utaoto = "utaoto.__main__:main"
 
