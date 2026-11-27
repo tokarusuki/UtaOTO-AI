@@ -12,10 +12,10 @@ exporting an `oto.ini` for UTAU or OpenUtau.
 
 ## Current status
 
-Version 0.3 adds kana-to-mora parsing, pronunciation labels, and estimated
-mora timings for PCM WAV recordings. Timings can be exported to CSV for
-manual review. OTO parameter estimation and the web interface are planned
-for later releases.
+Version 0.4 adds reviewed training annotations, speaker-separated dataset
+manifests, acoustic feature extraction, CPU training, WAV inference, and
+event-level evaluation on the test split. The synthetic smoke test verifies
+the pipeline. Accuracy on voicebank recordings remains to be measured.
 
 ## Installation and usage
 
